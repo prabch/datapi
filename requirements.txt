@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+asyncpg
+aiosqlite
+sqlalchemy[asyncio]
+beautifulsoup4
+httpx
+apscheduler
+slowapi
+pydantic-settings
+pdfplumber
+python-dotenv

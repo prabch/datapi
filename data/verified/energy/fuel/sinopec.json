@@ -1,0 +1,18 @@
+{
+  "distributor": "Sinopec Energy Lanka",
+  "distributor_code": "SINOPEC",
+  "currency": "LKR",
+  "unit": "per_litre",
+  "effective_date": "2026-12-01",
+  "verification_mode": "verified_registry",
+  "prices": {
+    "petrol_92_octane": 414.0,
+    "petrol_95_octane": 490.0,
+    "auto_diesel": 397.0,
+    "super_diesel": 543.0
+  },
+  "notes": "Verified against December 1, 2026 Sinopec Lanka revision notice (Petrol 92 at Rs. 414; Petrol 95 Rs. 490; Auto Diesel Rs. 397; Super Diesel Rs. 543). Update via PR with official notice link on next revision.",
+  "sources": [
+    "https://ceypetco.gov.lk/marketing-sales/"
+  ]
+}
