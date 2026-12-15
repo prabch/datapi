@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Datapi — API Explorer</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #ffffff;
+      --bg-dark: #0d1117;
+      --surface-light: #f6f8fa;
+      --surface-dark: #161b22;
+      --surface-hover-light: #eef2f6;
+      --surface-hover-dark: #1c2128;
+      --border-light: #d0d7de;
+      --border-dark: #30363d;
+      --border-subtle-light: #e5e9ee;
+      --border-subtle-dark: #21262d;
+      --text-light: #1f2328;
+      --text-dark: #e6edf3;
+      --muted-light: #656d76;
+      --muted-dark: #8b949e;
+      --accent-light: #0969da;
+      --accent-dark: #58a6ff;
+      --ok-light: #1a7f37;
+      --ok-dark: #3fb950;
+      --ok-bg-light: #dafbe1;
+      --ok-bg-dark: #122d1b;
+      --err-light: #cf222e;
+      --err-dark: #f85149;
+      --err-bg-light: #ffebe9;
+      --err-bg-dark: #321518;
+
+      /* JSON syntax tokens */
+      --syn-key-light: #0550ae;
+      --syn-key-dark: #79c0ff;
+      --syn-str-light: #0a3069;
+      --syn-str-dark: #a5d6ff;
+      --syn-num-light: #116329;
+      --syn-num-dark: #7ee787;
+      --syn-bool-light: #8250df;
+      --syn-bool-dark: #d2a8ff;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-hover: var(--surface-hover-light);
+      --border: var(--border-light);
+      --border-subtle: var(--border-subtle-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --ok: var(--ok-light);
+      --ok-bg: var(--ok-bg-light);
+      --err: var(--err-light);
+      --err-bg: var(--err-bg-light);
+      --syn-key: var(--syn-key-light);
+      --syn-str: var(--syn-str-light);
+      --syn-num: var(--syn-num-light);
+      --syn-bool: var(--syn-bool-light);
+      --scrollbar-thumb: #8c959f;
+      --scrollbar-track: var(--surface-light);
+
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-hover: var(--surface-hover-dark);
+        --border: var(--border-dark);
+        --border-subtle: var(--border-subtle-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --ok: var(--ok-dark);
+        --ok-bg: var(--ok-bg-dark);
+        --err: var(--err-dark);
+        --err-bg: var(--err-bg-dark);
+        --syn-key: var(--syn-key-dark);
+        --syn-str: var(--syn-str-dark);
+        --syn-num: var(--syn-num-dark);
+        --syn-bool: var(--syn-bool-dark);
+        --scrollbar-thumb: #6e7681;
+        --scrollbar-track: var(--surface-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+        --err: light-dark(var(--err-light), var(--err-dark));
+        --err-bg: light-dark(var(--err-bg-light), var(--err-bg-dark));
+        --syn-key: light-dark(var(--syn-key-light), var(--syn-key-dark));
+        --syn-str: light-dark(var(--syn-str-light), var(--syn-str-dark));
+        --syn-num: light-dark(var(--syn-num-light), var(--syn-num-dark));
+        --syn-bool: light-dark(var(--syn-bool-light), var(--syn-bool-dark));
+        --scrollbar-thumb: light-dark(#8c959f, #6e7681);
+        --scrollbar-track: light-dark(var(--surface-light), var(--surface-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="url"],
+    input[type="search"],
+    input[type="text"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    input:focus,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--surface);
+    }
+
+    .sidebar-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-header input {
+      width: 100%;
+    }
+
+    .route-count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .route-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      list-style: none;
+      margin: 0;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
+    }
+
+    .route-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .route-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .route-btn[aria-current="true"] {
+      background: var(--bg);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    .method {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .route-path {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .response-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .request-bar {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+    }
+
+    .request-url {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 220px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .request-url code {
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .subpath-input {
+      width: 170px;
+    }
+
+    .response-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.err { background: var(--err-bg); color: var(--err); }
+
+    .response-body {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 20px;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
+    }
+
+    @supports not (scrollbar-color: auto) {
+      .route-list,
+      .response-body {
+        scrollbar-width: auto;
+      }
+      .route-list::-webkit-scrollbar,
+      .response-body::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      .route-list::-webkit-scrollbar-thumb,
+      .response-body::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 4px;
+      }
+      .route-list::-webkit-scrollbar-track,
+      .response-body::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .key { color: var(--syn-key); }
+    .str { color: var(--syn-str); }
+    .num { color: var(--syn-num); }
+    .bool { color: var(--syn-bool); }
+    .null { color: var(--muted); }
+
+    .placeholder {
+      color: var(--muted);
+      padding: 40px 16px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 260px 1fr;
+      }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Datapi Explorer</h1>
+      <nav class="nav-links" aria-label="Tools">
+        <a href="./dashboard.html">Dashboard</a>
+        <a id="redocLink" href="http://127.0.0.1:8000/redoc" target="_blank" rel="noreferrer">ReDoc</a>
+      </nav>
+    </div>
+    <div class="controls">
+      <input type="url" id="baseUrl" value="http://127.0.0.1:8000" aria-label="API Base URL" style="width: 230px;">
+      <button type="button" id="connectBtn">Reload</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Endpoints">
+      <div class="sidebar-header">
+        <input type="search" id="filterInput" placeholder="Filter routes…" aria-label="Filter routes">
+        <span class="route-count" id="routeCount">0</span>
+      </div>
+      <ul class="route-list" id="routeList">
+        <li class="placeholder">Loading routes…</li>
+      </ul>
+    </aside>
+
+    <section class="response-pane" aria-label="Response">
+      <div class="request-bar">
+        <div class="request-url">
+          <span class="method">GET</span>
+          <code id="activePath">Select a route</code>
+          <input type="text" id="subpathInput" class="subpath-input" placeholder="/subpath (optional)" aria-label="Optional deep-query subpath" hidden>
+          <button type="button" id="sendSubpathBtn" hidden>Send</button>
+        </div>
+        <div class="response-meta">
+          <span id="statusPill" class="pill" hidden></span>
+          <span id="latency" class="muted"></span>
+          <button type="button" id="copyBtn" disabled>Copy JSON</button>
+        </div>
+      </div>
+      <div class="response-body" id="responseBody">
+        <div class="placeholder">Select an endpoint on the left to inspect its live JSON response.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let allRoutes = [];
+    let selectedRoute = null;
+    let lastRawJson = "";
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightJson(obj) {
+      const pretty = JSON.stringify(obj, null, 2);
+      lastRawJson = pretty;
+      const escaped = escapeHtml(pretty);
+      return escaped.replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)/g,
+        match => {
+          let cls = "num";
+          if (match.startsWith('"')) {
+            cls = match.endsWith(":") ? "key" : "str";
+          } else if (match === "true" || match === "false") {
+            cls = "bool";
+          } else if (match === "null") {
+            cls = "null";
+          }
+          return `<span class="${cls}">${match}</span>`;
+        }
+      );
+    }
+
+    function getBaseUrl() {
+      return document.getElementById("baseUrl").value.trim().replace(/\/$/, "");
+    }
+
+    function renderRouteList() {
+      const query = document.getElementById("filterInput").value.trim().toLowerCase();
+      const filtered = query ? allRoutes.filter(r => r.toLowerCase().includes(query)) : allRoutes;
+      const list = document.getElementById("routeList");
+      document.getElementById("routeCount").textContent = `${filtered.length}`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<li class="placeholder">No matching routes.</li>';
+        return;
+      }
+
+      list.innerHTML = "";
+      filtered.forEach(path => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "route-btn";
+        btn.title = path;
+        if (path === selectedRoute) btn.setAttribute("aria-current", "true");
+        btn.innerHTML = `<span class="method">GET</span><span class="route-path">${escapeHtml(path)}</span>`;
+        btn.addEventListener("click", () => {
+          selectedRoute = path;
+          document.getElementById("subpathInput").value = "";
+          renderRouteList();
+          fetchRoute(path);
+        });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+
+    async function loadRoutes() {
+      const baseUrl = getBaseUrl();
+      document.getElementById("redocLink").href = `${baseUrl}/redoc`;
+      const list = document.getElementById("routeList");
+      list.innerHTML = '<li class="placeholder">Connecting…</li>';
+
+      try {
+        const res = await fetch(`${baseUrl}/openapi.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const schema = await res.json();
+
+        allRoutes = Object.keys(schema.paths || {})
+          .filter(p => p.startsWith("/api/v1/") && schema.paths[p].get && !p.includes("{subpath}"))
+          .sort();
+
+        renderRouteList();
+
+        // Automatically open /api/v1/health on first load if nothing is selected yet
+        if (!selectedRoute && allRoutes.includes("/api/v1/health")) {
+          selectedRoute = "/api/v1/health";
+          renderRouteList();
+          fetchRoute(selectedRoute);
+        }
+      } catch (err) {
+        allRoutes = [];
+        document.getElementById("routeCount").textContent = "0";
+        list.innerHTML = `<li class="placeholder">Failed to load OpenAPI schema (${escapeHtml(err.message)}).</li>`;
+      }
+    }
+
+    async function fetchRoute(basePath) {
+      const baseUrl = getBaseUrl();
+      const subpathInput = document.getElementById("subpathInput");
+      const sendSubpathBtn = document.getElementById("sendSubpathBtn");
+      const isDeepQueryable = basePath !== "/api/v1/health";
+
+      subpathInput.hidden = !isDeepQueryable;
+      sendSubpathBtn.hidden = !isDeepQueryable;
+
+      const extra = subpathInput.value.trim().replace(/^\/+/, "");
+      const fullPath = extra ? `${basePath}/${extra}` : basePath;
+
+      document.getElementById("activePath").textContent = basePath;
+      const body = document.getElementById("responseBody");
+      const pill = document.getElementById("statusPill");
+      const latency = document.getElementById("latency");
+      const copyBtn = document.getElementById("copyBtn");
+
+      pill.hidden = true;
+      latency.textContent = "";
+      copyBtn.disabled = true;
+      body.innerHTML = '<div class="placeholder">Loading…</div>';
+
+      const started = performance.now();
+      try {
+        const res = await fetch(`${baseUrl}${fullPath}`);
+        const elapsed = Math.round(performance.now() - started);
+        const data = await res.json();
+
+        pill.textContent = `${res.status}`;
+        pill.className = `pill ${res.ok ? "ok" : "err"}`;
+        pill.hidden = false;
+        latency.textContent = `${elapsed} ms`;
+        copyBtn.disabled = false;
+
+        body.innerHTML = `<pre>${highlightJson(data)}</pre>`;
+      } catch (err) {
+        pill.textContent = "ERR";
+        pill.className = "pill err";
+        pill.hidden = false;
+        body.innerHTML = `<div class="placeholder">Request failed: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", loadRoutes);
+    document.getElementById("baseUrl").addEventListener("keydown", e => {
+      if (e.key === "Enter") loadRoutes();
+    });
+    document.getElementById("filterInput").addEventListener("input", renderRouteList);
+    document.getElementById("sendSubpathBtn").addEventListener("click", () => {
+      if (selectedRoute) fetchRoute(selectedRoute);
+    });
+    document.getElementById("subpathInput").addEventListener("keydown", e => {
+      if (e.key === "Enter" && selectedRoute) fetchRoute(selectedRoute);
+    });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!lastRawJson) return;
+      const btn = document.getElementById("copyBtn");
+      try {
+        await navigator.clipboard.writeText(lastRawJson);
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = "Copy JSON"; }, 1200);
+      } catch {
+        btn.textContent = "Copy failed";
+        setTimeout(() => { btn.textContent = "Copy JSON"; }, 1200);
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", loadRoutes);
+  </script>
+</body>
+</html>

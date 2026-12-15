@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Datapi — Status &amp; Data Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Raw color tokens */
+      --bg-light: #ffffff;
+      --bg-dark: #0d1117;
+      --surface-light: #f6f8fa;
+      --surface-dark: #161b22;
+      --surface-hover-light: #eef2f6;
+      --surface-hover-dark: #1c2128;
+      --border-light: #d0d7de;
+      --border-dark: #30363d;
+      --border-subtle-light: #e5e9ee;
+      --border-subtle-dark: #21262d;
+      --text-light: #1f2328;
+      --text-dark: #e6edf3;
+      --muted-light: #656d76;
+      --muted-dark: #8b949e;
+      --accent-light: #0969da;
+      --accent-dark: #58a6ff;
+      --ok-light: #1a7f37;
+      --ok-dark: #3fb950;
+      --ok-bg-light: #dafbe1;
+      --ok-bg-dark: #122d1b;
+      --warn-light: #9a6700;
+      --warn-dark: #d29922;
+      --warn-bg-light: #fff8c5;
+      --warn-bg-dark: #2f2309;
+      --err-light: #cf222e;
+      --err-dark: #f85149;
+      --err-bg-light: #ffebe9;
+      --err-bg-dark: #321518;
+
+      /* Fallbacks for browsers without light-dark() */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-hover: var(--surface-hover-light);
+      --border: var(--border-light);
+      --border-subtle: var(--border-subtle-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --ok: var(--ok-light);
+      --ok-bg: var(--ok-bg-light);
+      --warn: var(--warn-light);
+      --warn-bg: var(--warn-bg-light);
+      --err: var(--err-light);
+      --err-bg: var(--err-bg-light);
+      --scrollbar-thumb: #8c959f;
+      --scrollbar-track: var(--surface-light);
+
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-hover: var(--surface-hover-dark);
+        --border: var(--border-dark);
+        --border-subtle: var(--border-subtle-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --ok: var(--ok-dark);
+        --ok-bg: var(--ok-bg-dark);
+        --warn: var(--warn-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --err: var(--err-dark);
+        --err-bg: var(--err-bg-dark);
+        --scrollbar-thumb: #6e7681;
+        --scrollbar-track: var(--surface-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --err: light-dark(var(--err-light), var(--err-dark));
+        --err-bg: light-dark(var(--err-bg-light), var(--err-bg-dark));
+        --scrollbar-thumb: light-dark(#8c959f, #6e7681);
+        --scrollbar-track: light-dark(var(--surface-light), var(--surface-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="url"],
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    input[type="url"] {
+      width: 230px;
+    }
+
+    input[type="url"]:focus,
+    select:focus,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+    }
+
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 13px;
+    }
+
+    .summary-stats {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.err { background: var(--err); }
+
+    section.group {
+      margin-bottom: 32px;
+    }
+
+    .group-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .group-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .group-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 75vh);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
+    }
+
+    @supports not (scrollbar-color: auto) {
+      .table-wrapper {
+        scrollbar-width: auto;
+      }
+      .table-wrapper::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      .table-wrapper::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 4px;
+      }
+      .table-wrapper::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead th:first-child {
+      inset-inline-start: 0;
+      z-index: 3;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--bg);
+      font-weight: 600;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover th {
+      background: var(--surface-hover);
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    thead th.num {
+      text-align: right;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      font-family: var(--font-mono);
+    }
+
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.err { background: var(--err-bg); color: var(--err); }
+    .pill.neutral {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .empty-state {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    .error-banner {
+      padding: 12px 14px;
+      border: 1px solid var(--err);
+      border-radius: 6px;
+      background: var(--err-bg);
+      color: var(--err);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Datapi</h1>
+        <nav class="nav-links" aria-label="Tools">
+          <a href="./dev_explorer.html">API Explorer</a>
+          <a id="redocLink" href="http://127.0.0.1:8000/redoc" target="_blank" rel="noreferrer">ReDoc</a>
+        </nav>
+      </div>
+      <div class="controls">
+        <label for="baseUrl">API</label>
+        <input type="url" id="baseUrl" value="http://127.0.0.1:8000" aria-label="API Base URL">
+        <button type="button" id="refreshBtn">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="summaryBar" class="summary-bar" hidden>
+      <div class="summary-stats" id="summaryStats"></div>
+      <div class="muted mono" id="summaryTimestamp"></div>
+    </div>
+    <div id="content">
+      <div class="empty-state">Loading modules from local API…</div>
+    </div>
+  </main>
+
+  <script>
+    // Basic HTML escaping so dynamic strings from API payloads never inject markup
+    function esc(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTimeAgo(isoString) {
+      if (!isoString) return "—";
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+      if (diffSec < 60) return `${diffSec}s ago`;
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+      return `${Math.floor(diffSec / 86400)}d ago`;
+    }
+
+    function fmtNum(val, decimals = 2) {
+      if (val === null || val === undefined) return '<span class="muted">—</span>';
+      const n = Number(val);
+      if (Number.isNaN(n)) return esc(val);
+      return n.toLocaleString(undefined, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: Math.max(decimals, 4),
+      });
+    }
+
+    function statusPill(meta) {
+      if (!meta) return '<span class="pill err">error</span>';
+      if (meta.last_update_success === false) return '<span class="pill warn">stale</span>';
+      return '<span class="pill ok">ok</span>';
+    }
+
+    function flattenObject(obj, prefix = "") {
+      const out = {};
+      if (!obj || typeof obj !== "object") return out;
+      for (const [k, v] of Object.entries(obj)) {
+        if (k === "content_hash") continue;
+        const key = prefix ? `${prefix}.${k}` : k;
+        if (Array.isArray(v)) {
+          out[key] = `[${v.length} items]`;
+        } else if (v && typeof v === "object") {
+          Object.assign(out, flattenObject(v, key));
+        } else {
+          out[key] = v;
+        }
+      }
+      return out;
+    }
+
+    function renderFuelTable(rows) {
+      const fuelColumns = [
+        ["petrol_92_octane", "Petrol 92"],
+        ["petrol_95_octane", "Petrol 95"],
+        ["auto_diesel", "Auto Diesel"],
+        ["super_diesel", "Super Diesel"],
+        ["kerosene", "Kerosene"],
+        ["industrial_kerosene", "Ind. Kerosene"],
+      ];
+
+      const head = `
+        <thead>
+          <tr>
+            <th scope="col">Distributor</th>
+            <th scope="col">Source</th>
+            <th scope="col">Effective</th>
+            ${fuelColumns.map(([, label]) => `<th scope="col" class="num">${label}</th>`).join("")}
+            <th scope="col">Updated</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>`;
+
+      const body = rows.map(({ source, meta, data }) => {
+        const prices = data?.prices || {};
+        return `
+          <tr>
+            <th scope="row">${esc(data?.distributor || source)}</th>
+            <td><span class="pill neutral">${esc(data?.verification_mode || "—")}</span></td>
+            <td class="mono muted">${esc(data?.effective_date || "—")}</td>
+            ${fuelColumns.map(([k]) => `<td class="num">${fmtNum(prices[k], 2)}</td>`).join("")}
+            <td class="muted mono" title="${esc(meta?.last_updated_time || "")}">${formatTimeAgo(meta?.last_updated_time)}</td>
+            <td>${statusPill(meta)}</td>
+          </tr>`;
+      }).join("");
+
+      return `<table>${head}<tbody>${body}</tbody></table>`;
+    }
+
+    function renderExchangeRateSection(sectionEl, rows) {
+      // Collect every currency present across banks, putting major ones first
+      const priority = ["USD", "GBP", "EUR", "AUD", "CAD", "SGD", "JPY", "CHF", "CNY", "AED", "INR"];
+      const allCcys = new Set();
+      rows.forEach(({ data }) => {
+        Object.keys(data?.rates || {}).forEach(c => allCcys.add(c));
+      });
+      const sortedCcys = Array.from(allCcys).sort((a, b) => {
+        const ia = priority.indexOf(a);
+        const ib = priority.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+
+      let selectedCcy = sortedCcys.includes("USD") ? "USD" : (sortedCcys[0] || "");
+
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", "Currency filter");
+      sortedCcys.forEach(ccy => {
+        const opt = document.createElement("option");
+        opt.value = ccy;
+        opt.textContent = ccy;
+        if (ccy === selectedCcy) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      const tools = sectionEl.querySelector(".group-tools");
+      const label = document.createElement("span");
+      label.textContent = "Currency:";
+      tools.append(label, select);
+
+      const wrapper = sectionEl.querySelector(".table-wrapper");
+
+      function draw(ccy) {
+        const head = `
+          <thead>
+            <tr>
+              <th scope="col">Institution</th>
+              <th scope="col">Source</th>
+              <th scope="col" class="num">TT Buy</th>
+              <th scope="col" class="num">TT Sell</th>
+              <th scope="col" class="num">OD / DD Buy</th>
+              <th scope="col" class="num">OD / DD Sell</th>
+              <th scope="col" class="num">Notes Buy</th>
+              <th scope="col" class="num">Notes Sell</th>
+              <th scope="col">Effective</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>`;
+
+        const body = rows.map(({ source, meta, data }) => {
+          const r = data?.rates?.[ccy];
+          return `
+            <tr>
+              <th scope="row">${esc(data?.institution || source)}</th>
+              <td><span class="pill neutral">${esc(data?.verification_mode || "—")}</span></td>
+              <td class="num">${fmtNum(r?.tt_buying, 2)}</td>
+              <td class="num">${fmtNum(r?.tt_selling, 2)}</td>
+              <td class="num">${fmtNum(r?.od_buying, 2)}</td>
+              <td class="num">${fmtNum(r?.od_selling, 2)}</td>
+              <td class="num">${fmtNum(r?.notes_buying, 2)}</td>
+              <td class="num">${fmtNum(r?.notes_selling, 2)}</td>
+              <td class="mono muted">${esc(data?.effective_date || "—")}</td>
+              <td>${statusPill(meta)}</td>
+            </tr>`;
+        }).join("");
+
+        wrapper.innerHTML = `<table>${head}<tbody>${body}</tbody></table>`;
+      }
+
+      select.addEventListener("change", () => draw(select.value));
+      draw(selectedCcy);
+    }
+
+    function renderGenericTable(rows) {
+      const keys = new Set();
+      const flatRows = rows.map(row => {
+        const flat = flattenObject(row.data);
+        Object.keys(flat).forEach(k => keys.add(k));
+        return { ...row, flat };
+      });
+      const cols = Array.from(keys).sort();
+
+      const head = `
+        <thead>
+          <tr>
+            <th scope="col">Module</th>
+            ${cols.map(c => `<th scope="col">${esc(c.replace(/[._]/g, " "))}</th>`).join("")}
+            <th scope="col">Updated</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>`;
+
+      const body = flatRows.map(({ source, meta, flat }) => `
+        <tr>
+          <th scope="row">${esc(source)}</th>
+          ${cols.map(c => {
+            const v = flat[c];
+            if (typeof v === "number") return `<td class="num">${fmtNum(v, 2)}</td>`;
+            return `<td>${v === undefined || v === null ? '<span class="muted">—</span>' : esc(v)}</td>`;
+          }).join("")}
+          <td class="muted mono">${formatTimeAgo(meta?.last_updated_time)}</td>
+          <td>${statusPill(meta)}</td>
+        </tr>`).join("");
+
+      return `<table>${head}<tbody>${body}</tbody></table>`;
+    }
+
+    async function refreshDashboard() {
+      const baseUrl = document.getElementById("baseUrl").value.trim().replace(/\/$/, "");
+      document.getElementById("redocLink").href = `${baseUrl}/redoc`;
+
+      const content = document.getElementById("content");
+      const summaryBar = document.getElementById("summaryBar");
+      content.innerHTML = '<div class="empty-state">Fetching latest module snapshots…</div>';
+
+      try {
+        const [schemaRes, healthRes] = await Promise.all([
+          fetch(`${baseUrl}/openapi.json`),
+          fetch(`${baseUrl}/api/v1/health`).catch(() => null),
+        ]);
+
+        if (!schemaRes.ok) {
+          throw new Error(`GET /openapi.json returned HTTP ${schemaRes.status}`);
+        }
+
+        if (healthRes && healthRes.ok) {
+          const health = await healthRes.json();
+          const { healthy, total_modules } = health.summary || {};
+          const dotClass = health.status === "ok" ? "ok" : "warn";
+          document.getElementById("summaryStats").innerHTML = `
+            <span><span class="dot ${dotClass}"></span><strong>${healthy ?? 0} / ${total_modules ?? 0}</strong> modules healthy</span>
+            <span class="muted">Status: <span class="mono">${esc(health.status)}</span></span>
+          `;
+          document.getElementById("summaryTimestamp").textContent = `Checked ${new Date().toLocaleTimeString()}`;
+          summaryBar.hidden = false;
+        } else {
+          summaryBar.hidden = true;
+        }
+
+        const schema = await schemaRes.json();
+        const paths = Object.keys(schema.paths || {}).filter(
+          p => p.startsWith("/api/v1/") && p !== "/api/v1/health" && schema.paths[p].get && !p.includes("{subpath}")
+        );
+
+        // Leaf endpoints represent individual fetcher modules; parent paths are aggregates
+        const leaves = paths.filter(p => !paths.some(other => other !== p && other.startsWith(`${p}/`)));
+
+        if (leaves.length === 0) {
+          content.innerHTML = '<div class="empty-state">No fetcher modules registered.</div>';
+          return;
+        }
+
+        const groups = {};
+        leaves.forEach(leaf => {
+          const parts = leaf.replace("/api/v1/", "").split("/");
+          const source = parts.pop();
+          const folder = parts.join("/");
+          (groups[folder] ||= []).push({ path: leaf, source });
+        });
+
+        content.innerHTML = "";
+
+        for (const [folder, modules] of Object.entries(groups).sort()) {
+          const section = document.createElement("section");
+          section.className = "group";
+          const headingId = `group-${folder.replace(/[^a-z0-9]/gi, "-")}`;
+          section.innerHTML = `
+            <div class="group-header">
+              <h2 id="${headingId}">${esc(folder)}</h2>
+              <div class="group-tools"></div>
+            </div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="${headingId}">
+              <div class="empty-state" style="border:none;">Loading ${modules.length} modules…</div>
+            </div>`;
+          content.appendChild(section);
+
+          const results = await Promise.all(
+            modules.sort((a, b) => a.source.localeCompare(b.source)).map(async mod => {
+              try {
+                const res = await fetch(`${baseUrl}${mod.path}`);
+                const payload = await res.json();
+                return { source: mod.source, ok: res.ok, meta: payload.meta, data: payload.data };
+              } catch {
+                return { source: mod.source, ok: false, meta: null, data: null };
+              }
+            })
+          );
+
+          const wrapper = section.querySelector(".table-wrapper");
+          if (folder === "energy/fuel") {
+            wrapper.innerHTML = renderFuelTable(results);
+          } else if (folder === "finance/exchange_rates") {
+            renderExchangeRateSection(section, results);
+          } else {
+            wrapper.innerHTML = renderGenericTable(results);
+          }
+        }
+      } catch (err) {
+        summaryBar.hidden = true;
+        content.innerHTML = `
+          <div class="error-banner">
+            Could not connect to <strong>${esc(baseUrl)}</strong>: ${esc(err.message)}.
+            Make sure <code>uvicorn app.main:app --reload</code> is running.
+          </div>`;
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", refreshDashboard);
+    document.getElementById("baseUrl").addEventListener("keydown", e => {
+      if (e.key === "Enter") refreshDashboard();
+    });
+    window.addEventListener("DOMContentLoaded", refreshDashboard);
+  </script>
+</body>
+</html>
